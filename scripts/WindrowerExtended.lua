@@ -24,7 +24,6 @@ function WE.afterWindrowerLoad(vehicle, savegame)
     spec.windrowerExtendedApplied = true
     local seen = {}
     for _, index in ipairs(spec.supportedFillTypes) do seen[index] = true end
-    local added = {}
     local function add(name)
         local index = manager:getFillTypeIndexByName(name)
         if index == nil or (FillType ~= nil and index == FillType.UNKNOWN) or seen[index] then
@@ -32,23 +31,17 @@ function WE.afterWindrowerLoad(vehicle, savegame)
         end
         table.insert(spec.supportedFillTypes, index)
         seen[index] = true
-        table.insert(added, name)
         if vehicle.addAIDensityHeightTypeRequirement ~= nil then
             vehicle:addAIDensityHeightTypeRequirement(index)
         end
     end
     for _, name in ipairs(WE.BASE_TYPES) do add(name) end
     for _, name in ipairs(WE.OPTIONAL_TYPES) do add(name) end
-    if #added > 0 then
-        local vehicleName = vehicle.configFileNameClean or vehicle.typeName or "windrower"
-        print(string.format("%s%s: %s", WE.PREFIX, tostring(vehicleName), table.concat(added, ", ")))
-    end
 end
 
 if Windrower ~= nil and type(Windrower.onLoad) == "function"
     and Utils ~= nil and type(Utils.appendedFunction) == "function" then
     Windrower.onLoad = Utils.appendedFunction(Windrower.onLoad, WE.afterWindrowerLoad)
-    print(WE.PREFIX .. "Windrower load hook installed")
 else
     print(WE.PREFIX .. "ERROR: Windrower specialization unavailable")
 end
